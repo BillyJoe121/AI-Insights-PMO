@@ -14,25 +14,27 @@ import {
 } from "recharts";
 import { TrendingUp, TrendingDown, Minus, AlertCircle } from "lucide-react";
 import {
-  projects,
-  calcPortfolioSummary,
   getHealthColor,
   getHealthBg,
   formatCurrency,
   type Portfolio,
 } from "../data/mockData";
+import { calculatePortfolioSummary } from "../domain/pmo/consolidation.js";
+import { usePmoStore } from "../domain/pmo/store";
 
 interface PortfolioDetailProps {
   portfolio: Portfolio;
 }
 
 export function PortfolioDetail({ portfolio }: PortfolioDetailProps) {
-  const summary = calcPortfolioSummary(portfolio);
-  const portfolioProjects = projects.filter((p) => p.portfolio === portfolio && p.published);
+  const { projects } = usePmoStore();
+  const currentPortfolio = normalizePortfolio(portfolio);
+  const summary = calculatePortfolioSummary(projects, currentPortfolio);
+  const portfolioProjects = projects.filter((p: any) => p.portfolio === currentPortfolio && p.published);
   const measureable = portfolioProjects.filter((p) => p.health !== null);
 
-  const primaryColor = portfolio === "Estratégico" ? "#008A4E" : "#3498DB";
-  const secondaryColor = portfolio === "Estratégico" ? "#81BD01" : "#3498DB88";
+  const primaryColor = currentPortfolio === "Estratégico" ? "#008A4E" : "#3498DB";
+  const secondaryColor = currentPortfolio === "Estratégico" ? "#81BD01" : "#3498DB88";
 
   const budgetData = portfolioProjects.map((p) => ({
     name: p.name.split(" ").slice(0, 2).join(" "),
@@ -67,7 +69,7 @@ export function PortfolioDetail({ portfolio }: PortfolioDetailProps) {
       {/* Header */}
       <div
         style={{
-          background: `linear-gradient(135deg, ${primaryColor} 0%, ${portfolio === "Estratégico" ? "#006E3E" : "#2980B9"} 100%)`,
+          background: `linear-gradient(135deg, ${primaryColor} 0%, ${currentPortfolio === "Estratégico" ? "#006E3E" : "#2980B9"} 100%)`,
           borderRadius: 16,
           padding: "28px 32px",
           color: "#fff",
@@ -102,7 +104,7 @@ export function PortfolioDetail({ portfolio }: PortfolioDetailProps) {
             Portafolio
           </div>
           <h1 style={{ fontFamily: "Montserrat, sans-serif", fontWeight: 700, fontSize: 26, margin: "0 0 20px" }}>
-            {portfolio === "Estratégico" ? "Portafolio Estratégico" : "Portafolio Empresas"}
+            {currentPortfolio === "Estratégico" ? "Portafolio Estratégico" : "Portafolio Empresas"}
           </h1>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
             {[
@@ -436,4 +438,8 @@ export function PortfolioDetail({ portfolio }: PortfolioDetailProps) {
       </div>
     </div>
   );
+}
+
+function normalizePortfolio(portfolio: Portfolio): "Estratégico" | "Empresas" {
+  return String(portfolio).toLowerCase().includes("empresa") ? "Empresas" : "Estratégico";
 }

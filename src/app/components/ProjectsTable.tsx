@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, ChevronUp, Eye } from "lucide-react";
 import {
-  projects, formatCurrency,
+  formatCurrency,
   type Project, type Portfolio, type ProjectPhase, type HealthStatus,
 } from "../data/mockData";
+import { usePmoStore } from "../domain/pmo/store";
 import { COLOR, FONT_HEAD, SHADOW_CARD } from "../shared/tokens";
 import { Avatar, HealthDot, ProgressBar, PortfolioTag, EmptyState } from "../shared/ui";
 import { ProjectsFilterBar } from "./projects/ProjectsFilterBar";
@@ -53,6 +54,8 @@ const COLUMNS: Array<{ label: string; sortField?: Exclude<SortField, null>; widt
 ];
 
 export function ProjectsTable() {
+  const store = usePmoStore();
+  const projects = store.projects as Project[];
   const [search, setSearch] = useState("");
   const [portfolioFilter, setPortfolioFilter] = useState<Portfolio | "Todos">("Todos");
   const [phaseFilter, setPhaseFilter] = useState<ProjectPhase | "Todas">("Todas");
@@ -85,7 +88,7 @@ export function ProjectsTable() {
           Proyectos del Portafolio
         </h1>
         <p style={{ fontSize: 13, color: COLOR.inkMuted, margin: "4px 0 0" }}>
-          {projects.length} proyectos autorizados · {projects.filter((p) => p.published).length} publicados · Mayo 2025
+          {projects.filter((p: any) => p.authorized).length} proyectos autorizados · {projects.filter((p) => p.published).length} publicados · {store.currentPeriod}
         </p>
       </div>
 

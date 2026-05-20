@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "dev": "vite"
+    "dev": "vite",
+    "test": "node --test --experimental-test-coverage --test-coverage-include=src/app/domain/pmo/*.js --test-coverage-lines=85 --test-coverage-functions=85 --test-coverage-branches=85 \"src/**/*.test.mjs\""
   },
   "dependencies": {
     "@emotion/react": "11.14.0",
